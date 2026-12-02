@@ -1,0 +1,67 @@
+# The Incredible - ai-gateway
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: the-incredible-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: the-incredible-gateway
+  template:
+    metadata:
+      labels:
+        app: the-incredible-gateway
+    spec:
+      containers:
+        - name: the-incredible-gateway
+          image: raphidk/the_incredible_ai-gateway-image_5dd-a26-tp3-ia-group-5:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: the-incredible-gateway
+spec:
+  selector:
+    app: the-incredible-gateway
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+
+# The Incredible - ai-worker (2 replicas)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: the-incredible-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: the-incredible-worker
+  template:
+    metadata:
+      labels:
+        app: the-incredible-worker
+    spec:
+      containers:
+        - name: the-incredible-worker
+          image: raphidk/the_incredible_ai-worker-image_5dd-a26-tp3-ia-group-5:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: the-incredible-worker
+spec:
+  clusterIP: None
+  selector:
+    app: the-incredible-worker
+  ports:
+    - port: 8080
+      targetPort: 8080
